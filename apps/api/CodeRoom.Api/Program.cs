@@ -26,7 +26,7 @@ builder.Services.AddDbContext<CodeRoomDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped<IAuthorizationHandler, GuestExistsHandler>();
 builder.Services.AddScoped<IAuthorizationHandler, ProjectReadHandler>();
-
+builder.Services.AddScoped<IAuthorizationHandler, ProjectOwnerHandler>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
@@ -53,6 +53,11 @@ builder.Services.AddAuthorizationBuilder()
     {
         policy.RequireAuthenticatedUser();
         policy.AddRequirements(new ProjectReadRequirement());
+    })
+    .AddPolicy("Owner", policy =>
+    {
+        policy.RequireAuthenticatedUser();
+        policy.AddRequirements(new ProjectOwnerRequirement());
     });
 
 var app = builder.Build();

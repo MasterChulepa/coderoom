@@ -4,7 +4,7 @@ namespace CodeRoom.Api.Projects.Services;
 
 public interface IProjectService
 {
-    Task<Project[]> GetProjectsAsync(CancellationToken cancellationToken);
+    Task<Project[]> GetProjectsAsync(int guestId, CancellationToken cancellationToken);
 
     Task<Project> CreateProjectAsync(CreateProjectRequest request, int guestId, CancellationToken cancellationToken);
 

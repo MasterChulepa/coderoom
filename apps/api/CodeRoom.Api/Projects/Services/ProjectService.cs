@@ -10,9 +10,9 @@ namespace CodeRoom.Api.Projects.Services;
 
 public class ProjectService(CodeRoomDbContext _dbContext) : IProjectService
 {
-    public Task<Project[]> GetProjectsAsync(CancellationToken cancellationToken)
+    public Task<Project[]> GetProjectsAsync(int guestId, CancellationToken cancellationToken)
     {
-        return _dbContext.Projects.AsNoTracking().ToArrayAsync(cancellationToken);
+        return _dbContext.Projects.AsNoTracking().Where(p => p.Guests.Any(g => g.Id == guestId)).ToArrayAsync(cancellationToken);
     }
 
     public async Task<Project> CreateProjectAsync(CreateProjectRequest request, int guestId, CancellationToken cancellationToken)
