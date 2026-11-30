@@ -9,8 +9,9 @@ namespace CodeRoom.Api.Projects.Controllers;
 [ApiController]
 [Route("api/projects")]
 
-public class ProjectsController(IProjectService _projectService) : ControllerBase
+public class ProjectsController(IProjectService _projectService, IAuthorizationService authorizationService) : ControllerBase
 {
+    [Authorize(Policy = "Guest")]
     [HttpGet(Name = "GetProjects")]
     public async Task<ProjectResponse[]> Get(CancellationToken cancellationToken)
     {
@@ -18,9 +19,15 @@ public class ProjectsController(IProjectService _projectService) : ControllerBas
         return [.. projects.Select(p => new ProjectResponse { Id = p.Id, Name = p.Name })];
     }
 
+    [Authorize(Policy = "Guest")]
     [HttpGet("{id}", Name = "GetProject")]
     public async Task<ActionResult<ProjectResponse>> GetProject(int id, CancellationToken cancellationToken)
     {
+        var result = await authorizationService.AuthorizeAsync(User, id, "ProjectRead");
+        if (!result.Succeeded)
+        {
+            return NotFound();
+        }
         var project = await _projectService.GetProjectByIdAsync(id, cancellationToken);
         if (project is null)
         {

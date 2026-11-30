@@ -18,12 +18,14 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddScoped<IProjectService, ProjectService>();
+builder.Services.AddScoped<IProjectMemberService, ProjectMemberService>();
 builder.Services.AddScoped<IProjectFileService, ProjectFileService>();
 builder.Services.AddScoped<ICollaborativeDocumentService, CollaborativeDocumentService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddDbContext<CodeRoomDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped<IAuthorizationHandler, GuestExistsHandler>();
+builder.Services.AddScoped<IAuthorizationHandler, ProjectReadHandler>();
 
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -46,6 +48,11 @@ builder.Services.AddAuthorizationBuilder()
     {
         policy.RequireAuthenticatedUser();
         policy.AddRequirements(new GuestExistsRequirement());
+    })
+    .AddPolicy("ProjectRead", policy =>
+    {
+        policy.RequireAuthenticatedUser();
+        policy.AddRequirements(new ProjectReadRequirement());
     });
 
 var app = builder.Build();
