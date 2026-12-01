@@ -27,6 +27,7 @@ builder.Services.AddDbContext<CodeRoomDbContext>(options =>
 builder.Services.AddScoped<IAuthorizationHandler, GuestExistsHandler>();
 builder.Services.AddScoped<IAuthorizationHandler, ProjectReadHandler>();
 builder.Services.AddScoped<IAuthorizationHandler, ProjectOwnerHandler>();
+builder.Services.AddScoped<IAuthorizationHandler, ProjectWriteHandler>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
@@ -49,15 +50,20 @@ builder.Services.AddAuthorizationBuilder()
         policy.RequireAuthenticatedUser();
         policy.AddRequirements(new GuestExistsRequirement());
     })
-    .AddPolicy("ProjectRead", policy =>
+    .AddPolicy(ProjectPolicies.Read, policy =>
     {
         policy.RequireAuthenticatedUser();
         policy.AddRequirements(new ProjectReadRequirement());
     })
-    .AddPolicy("Owner", policy =>
+    .AddPolicy(ProjectPolicies.Owner, policy =>
     {
         policy.RequireAuthenticatedUser();
         policy.AddRequirements(new ProjectOwnerRequirement());
+    })
+    .AddPolicy(ProjectPolicies.Write, policy =>
+    {
+        policy.RequireAuthenticatedUser();
+        policy.AddRequirements(new ProjectWriteRequirement());
     });
 
 var app = builder.Build();

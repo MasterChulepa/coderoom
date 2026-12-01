@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace CodeRoom.Api.Auth.Authorization;
 
-public sealed class GuestExistsHandler(IAuthService _authService) : AuthorizationHandler<GuestExistsRequirement>
+public sealed class GuestExistsHandler(IAuthService authService) : AuthorizationHandler<GuestExistsRequirement>
 {
     protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, GuestExistsRequirement requirement)
     {
@@ -14,7 +14,7 @@ public sealed class GuestExistsHandler(IAuthService _authService) : Authorizatio
         var cancellationToken = CancellationToken.None;
         if (user.Identity?.IsAuthenticated != true) return;
         guestIdClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (int.TryParse(guestIdClaim, out var guestId) && await _authService.GuestExistsAsync(guestId, cancellationToken))
+        if (int.TryParse(guestIdClaim, out var guestId) && await authService.GuestExistsAsync(guestId, cancellationToken))
         {
             context.Succeed(requirement);
         }

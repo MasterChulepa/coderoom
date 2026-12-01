@@ -1,3 +1,4 @@
+using CodeRoom.Api.Auth.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using CodeRoom.Api.Projects.Dtos;
 using CodeRoom.Api.Projects.Services;
@@ -9,7 +10,7 @@ namespace CodeRoom.Api.Projects.Controllers;
 [ApiController]
 [Route("api/projects")]
 
-public class ProjectsController(IProjectService _projectService, IAuthorizationService authorizationService) : ControllerBase
+public class ProjectsController(IProjectService projectService, IAuthorizationService authorizationService) : ControllerBase
 {
     [Authorize(Policy = "Guest")]
     [HttpGet(Name = "GetProjects")]
@@ -17,7 +18,7 @@ public class ProjectsController(IProjectService _projectService, IAuthorizationS
     {
         if (GetGuestId() is int guestId)
         {
-            var projects = await _projectService.GetProjectsAsync(guestId, cancellationToken);
+            var projects = await projectService.GetProjectsAsync(guestId, cancellationToken);
             return Ok(projects.Select(p => new ProjectResponse { Id = p.Id, Name = p.Name }));
         }
         return Unauthorized();
@@ -28,9 +29,9 @@ public class ProjectsController(IProjectService _projectService, IAuthorizationS
     [HttpGet("{id}", Name = "GetProject")]
     public async Task<ActionResult<ProjectResponse>> GetProject(int id, CancellationToken cancellationToken)
     {
-        if (!await IsAuthAsync(id, "ProjectRead")) return NotFound();
+        if (!await IsAuthorizedAsync(id, ProjectPolicies.Read)) return NotFound();
 
-        var project = await _projectService.GetProjectByIdAsync(id, cancellationToken);
+        var project = await projectService.GetProjectByIdAsync(id, cancellationToken);
         if (project is null)
         {
             return NotFound();
@@ -44,7 +45,7 @@ public class ProjectsController(IProjectService _projectService, IAuthorizationS
     {
         if (GetGuestId() is int guestId)
         {
-            var project = await _projectService.CreateProjectAsync(request, guestId, cancellationToken);
+            var project = await projectService.CreateProjectAsync(request, guestId, cancellationToken);
             return CreatedAtAction(nameof(GetProject), new { id = project.Id }, new ProjectResponse { Id = project.Id, Name = project.Name });
         }
 
@@ -56,9 +57,9 @@ public class ProjectsController(IProjectService _projectService, IAuthorizationS
     [HttpPut("{id}", Name = "UpdateProject")]
     public async Task<ActionResult<ProjectResponse>> Update(int id, UpdateProjectRequest request, CancellationToken cancellationToken)
     {
-        if (!await IsAuthAsync(id, "Owner")) return NotFound();
+        if (!await IsAuthorizedAsync(id, ProjectPolicies.Owner)) return NotFound();
 
-        var project = await _projectService.UpdateProjectAsync(id, request, cancellationToken);
+        var project = await projectService.UpdateProjectAsync(id, request, cancellationToken);
         if (project is null)
         {
             return NotFound();
@@ -70,9 +71,9 @@ public class ProjectsController(IProjectService _projectService, IAuthorizationS
     [HttpDelete("{id}", Name = "DeleteProject")]
     public async Task<ActionResult> Delete(int id, CancellationToken cancellationToken)
     {
-        if (!await IsAuthAsync(id, "Owner")) return NotFound();
+        if (!await IsAuthorizedAsync(id, ProjectPolicies.Owner)) return NotFound();
 
-        var result = await _projectService.DeleteProjectAsync(id, cancellationToken);
+        var result = await projectService.DeleteProjectAsync(id, cancellationToken);
         if (!result)
         {
             return NotFound();
@@ -91,7 +92,7 @@ public class ProjectsController(IProjectService _projectService, IAuthorizationS
             return null;
     }
 
-    private async Task<bool> IsAuthAsync(int id, string policyName)
+    private async Task<bool> IsAuthorizedAsync(int id, string policyName)
     {
         var authorization = await authorizationService.AuthorizeAsync(User, id, policyName);
         return authorization.Succeeded;

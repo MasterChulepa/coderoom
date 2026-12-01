@@ -8,18 +8,18 @@ using CodeRoom.Api.Projects.Models;
 
 namespace CodeRoom.Api.Projects.Services;
 
-public class ProjectService(CodeRoomDbContext _dbContext) : IProjectService
+public class ProjectService(CodeRoomDbContext dbContext) : IProjectService
 {
     public Task<Project[]> GetProjectsAsync(int guestId, CancellationToken cancellationToken)
     {
-        return _dbContext.Projects.AsNoTracking().Where(p => p.Guests.Any(g => g.Id == guestId)).ToArrayAsync(cancellationToken);
+        return dbContext.Projects.AsNoTracking().Where(p => p.Guests.Any(g => g.Id == guestId)).ToArrayAsync(cancellationToken);
     }
 
     public async Task<Project> CreateProjectAsync(CreateProjectRequest request, int guestId, CancellationToken cancellationToken)
     {
         var projectName = request.Name.Trim();
         var newProject = new Project { Name = projectName };
-        _dbContext.Projects.Add(newProject);
+        dbContext.Projects.Add(newProject);
         AddProjectOwner(newProject, guestId, request.DisplayName);
         await SaveProjectChangesAsync(projectName, cancellationToken);
         return newProject;
@@ -27,12 +27,12 @@ public class ProjectService(CodeRoomDbContext _dbContext) : IProjectService
 
     public Task<Project?> GetProjectByIdAsync(int id, CancellationToken cancellationToken)
     {
-        return _dbContext.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+        return dbContext.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
     }
 
     public async Task<Project?> UpdateProjectAsync(int id, UpdateProjectRequest request, CancellationToken cancellationToken)
     {
-        var project = await _dbContext.Projects.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+        var project = await dbContext.Projects.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
         if (project is null)
         {
             return null;
@@ -47,14 +47,14 @@ public class ProjectService(CodeRoomDbContext _dbContext) : IProjectService
 
     public async Task<bool> DeleteProjectAsync(int id, CancellationToken cancellationToken)
     {
-        var project = await _dbContext.Projects.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+        var project = await dbContext.Projects.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
         if (project is null)
         {
             return false;
         }
 
-        _dbContext.Projects.Remove(project);
-        await _dbContext.SaveChangesAsync(cancellationToken);
+        dbContext.Projects.Remove(project);
+        await dbContext.SaveChangesAsync(cancellationToken);
         return true;
     }
 
@@ -62,7 +62,7 @@ public class ProjectService(CodeRoomDbContext _dbContext) : IProjectService
     {
         try
         {
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            await dbContext.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateException ex) when ((ex.InnerException is PostgresException postgresException)
          && postgresException.SqlState == PostgresErrorCodes.UniqueViolation
@@ -81,6 +81,6 @@ public class ProjectService(CodeRoomDbContext _dbContext) : IProjectService
             Role = Roles.Owner,
             Project = project,
         };
-        _dbContext.ProjectMembers.Add(pm);
+        dbContext.ProjectMembers.Add(pm);
     }
 }

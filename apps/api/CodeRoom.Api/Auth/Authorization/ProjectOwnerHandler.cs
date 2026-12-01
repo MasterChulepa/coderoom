@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace CodeRoom.Api.Auth.Authorization;
 
-public class ProjectOwnerHandler(IProjectMemberService _projectMemberService) : AuthorizationHandler<ProjectOwnerRequirement, int>
+public sealed class ProjectOwnerHandler(IProjectMemberService projectMemberService) : AuthorizationHandler<ProjectOwnerRequirement, int>
 {
     protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, ProjectOwnerRequirement requirement, int projectId)
     {
@@ -13,7 +13,7 @@ public class ProjectOwnerHandler(IProjectMemberService _projectMemberService) : 
         var cancellationToken = CancellationToken.None;
         if (int.TryParse(guestIdClaim, out var guestId))
         {
-            var role = await _projectMemberService.GetRoleAsync(projectId, guestId, cancellationToken);
+            var role = await projectMemberService.GetRoleAsync(projectId, guestId, cancellationToken);
             if (role == Roles.Owner)
             {
                 context.Succeed(requirement);

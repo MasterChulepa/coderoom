@@ -4,16 +4,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CodeRoom.Api.Projects.Services;
 
-public class ProjectMemberService(CodeRoomDbContext _dbContext) : IProjectMemberService
+public class ProjectMemberService(CodeRoomDbContext dbContext) : IProjectMemberService
 {
     public async Task<Roles?> GetRoleAsync(int projectId, int guestId, CancellationToken cancellationToken)
     {
-        var pm = await _dbContext.ProjectMembers.FirstOrDefaultAsync(pm => pm.ProjectId == projectId && pm.GuestId == guestId, cancellationToken);
+        var pm = await dbContext.ProjectMembers.FirstOrDefaultAsync(pm => pm.ProjectId == projectId && pm.GuestId == guestId, cancellationToken);
         return pm?.Role;
     }
 
     public async Task<bool> IsMemberAsync(int projectId, int guestId, CancellationToken cancellationToken)
     {
-        return await _dbContext.ProjectMembers.AnyAsync(pm => pm.ProjectId == projectId && pm.GuestId == guestId, cancellationToken);
+        return await dbContext.ProjectMembers.AnyAsync(pm => pm.ProjectId == projectId && pm.GuestId == guestId, cancellationToken);
     }
 }
