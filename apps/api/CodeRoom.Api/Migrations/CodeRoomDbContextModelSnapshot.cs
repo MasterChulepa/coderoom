@@ -114,6 +114,42 @@ namespace CodeRoom.Api.Migrations
                     b.ToTable("Projects");
                 });
 
+            modelBuilder.Entity("CodeRoom.Api.Projects.ProjectInvite", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.ToTable("ProjectInvites");
+                });
+
             modelBuilder.Entity("CodeRoom.Api.Projects.ProjectMember", b =>
                 {
                     b.Property<int>("GuestId")
@@ -158,6 +194,17 @@ namespace CodeRoom.Api.Migrations
                     b.Navigation("Project");
                 });
 
+            modelBuilder.Entity("CodeRoom.Api.Projects.ProjectInvite", b =>
+                {
+                    b.HasOne("CodeRoom.Api.Projects.Project", "Project")
+                        .WithMany("ProjectInvites")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Project");
+                });
+
             modelBuilder.Entity("CodeRoom.Api.Projects.ProjectMember", b =>
                 {
                     b.HasOne("CodeRoom.Api.Auth.Models.Guest", null)
@@ -166,11 +213,13 @@ namespace CodeRoom.Api.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("CodeRoom.Api.Projects.Project", null)
+                    b.HasOne("CodeRoom.Api.Projects.Project", "Project")
                         .WithMany()
                         .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Project");
                 });
 
             modelBuilder.Entity("CodeRoom.Api.ProjectFiles.ProjectFile", b =>
@@ -181,6 +230,8 @@ namespace CodeRoom.Api.Migrations
             modelBuilder.Entity("CodeRoom.Api.Projects.Project", b =>
                 {
                     b.Navigation("ProjectFiles");
+
+                    b.Navigation("ProjectInvites");
                 });
 #pragma warning restore 612, 618
         }

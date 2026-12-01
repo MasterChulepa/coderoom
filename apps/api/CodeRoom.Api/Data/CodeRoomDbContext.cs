@@ -13,6 +13,7 @@ public class CodeRoomDbContext(DbContextOptions<CodeRoomDbContext> options) : Db
     public DbSet<CollaborativeDocumentUpdate> CollaborativeDocumentUpdates { get; set; }
     public DbSet<Guest> Guests { get; set; }
     public DbSet<ProjectMember> ProjectMembers { get; set; }
+    public DbSet<ProjectInvite> ProjectInvites { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -40,6 +41,20 @@ public class CodeRoomDbContext(DbContextOptions<CodeRoomDbContext> options) : Db
         modelBuilder.Entity<ProjectFile>()
             .Property(pf => pf.Path)
             .HasMaxLength(500);
+
+        modelBuilder.Entity<ProjectInvite>()
+           .HasIndex(pi => pi.TokenHash)
+           .IsUnique();
+
+        modelBuilder.Entity<ProjectInvite>()
+            .Property(u => u.CreatedAt)
+            .HasDefaultValueSql("now()");
+
+        modelBuilder.Entity<ProjectInvite>()
+            .HasOne(pi => pi.Project)
+            .WithMany(p => p.ProjectInvites)
+            .HasForeignKey(pi => pi.ProjectId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<CollaborativeDocumentUpdate>()
             .HasOne(cd => cd.ProjectFile)

@@ -9,4 +9,5 @@ public class Project
     public required string Name { get; set; }
     public ICollection<ProjectFile> ProjectFiles { get; set; } = [];
     public ICollection<Guest> Guests { get; } = [];
+    public ICollection<ProjectInvite> ProjectInvites { get; } = [];
 }
