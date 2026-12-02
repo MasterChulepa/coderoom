@@ -21,6 +21,7 @@ builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IProjectMemberService, ProjectMemberService>();
 builder.Services.AddScoped<IProjectFileService, ProjectFileService>();
 builder.Services.AddScoped<ICollaborativeDocumentService, CollaborativeDocumentService>();
+builder.Services.AddScoped<IProjectInviteService, ProjectInviteService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddDbContext<CodeRoomDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
