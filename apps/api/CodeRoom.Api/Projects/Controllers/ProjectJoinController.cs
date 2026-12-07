@@ -1,4 +1,4 @@
-using System.Security.Claims;
+using CodeRoom.Api.Auth.Extensions;
 using CodeRoom.Api.Projects.Dtos;
 using CodeRoom.Api.Projects.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -14,7 +14,7 @@ public class ProjectJoinController(IProjectInviteService projectInviteService) :
     [HttpPost(Name = "JoinProject")]
     public async Task<ActionResult<JoinProjectInviteResponse>> JoinAsync(JoinProjectInviteRequest request, CancellationToken cancellationToken)
     {
-        if (GetGuestId() is int guestId)
+        if (User.GetUserId() is int guestId)
         {
             var response = await projectInviteService.JoinAsync(request, guestId, cancellationToken);
             if (response is null)
@@ -24,17 +24,5 @@ public class ProjectJoinController(IProjectInviteService projectInviteService) :
             return Ok(response);
         }
         return Unauthorized();
-    }
-
-
-    private int? GetGuestId()
-    {
-        var guestIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (int.TryParse(guestIdClaim, out var guestId))
-        {
-            return guestId;
-        }
-        else
-            return null;
     }
 }

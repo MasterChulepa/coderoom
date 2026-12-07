@@ -4,6 +4,7 @@ using CodeRoom.Api.Projects.Dtos;
 using CodeRoom.Api.Projects.Services;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+using CodeRoom.Api.Auth.Extensions;
 
 namespace CodeRoom.Api.Projects.Controllers;
 
@@ -16,7 +17,7 @@ public class ProjectsController(IProjectService projectService, IAuthorizationSe
     [HttpGet(Name = "GetProjects")]
     public async Task<ActionResult<ProjectResponse[]>> Get(CancellationToken cancellationToken)
     {
-        if (GetGuestId() is int guestId)
+        if (User.GetUserId() is int guestId)
         {
             var projects = await projectService.GetProjectsAsync(guestId, cancellationToken);
             return Ok(projects.Select(p => new ProjectResponse { Id = p.Id, Name = p.Name }));
@@ -43,7 +44,7 @@ public class ProjectsController(IProjectService projectService, IAuthorizationSe
     [HttpPost(Name = "CreateProject")]
     public async Task<ActionResult<ProjectResponse>> Create(CreateProjectRequest request, CancellationToken cancellationToken)
     {
-        if (GetGuestId() is int guestId)
+        if (User.GetUserId() is int guestId)
         {
             var project = await projectService.CreateProjectAsync(request, guestId, cancellationToken);
             return CreatedAtAction(nameof(GetProject), new { id = project.Id }, new ProjectResponse { Id = project.Id, Name = project.Name });
@@ -80,18 +81,6 @@ public class ProjectsController(IProjectService projectService, IAuthorizationSe
         }
         return NoContent();
     }
-
-    private int? GetGuestId()
-    {
-        var guestIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (int.TryParse(guestIdClaim, out var guestId))
-        {
-            return guestId;
-        }
-        else
-            return null;
-    }
-
     private async Task<bool> IsAuthorizedAsync(int id, string policyName)
     {
         var authorization = await authorizationService.AuthorizeAsync(User, id, policyName);

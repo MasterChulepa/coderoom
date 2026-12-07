@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using CodeRoom.Api.Auth.Extensions;
 using CodeRoom.Api.Auth.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -17,9 +18,7 @@ public class CookieAuthController(IAuthService authService) : ControllerBase
 
         if (User.Identity?.IsAuthenticated == true)
         {
-            var guestIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            if (int.TryParse(guestIdClaim, out var _))
+            if (User.GetUserId() is int)
             {
                 return NoContent();
             }

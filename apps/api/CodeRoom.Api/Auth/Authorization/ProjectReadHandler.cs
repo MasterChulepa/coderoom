@@ -1,4 +1,4 @@
-using System.Security.Claims;
+using CodeRoom.Api.Auth.Extensions;
 using CodeRoom.Api.Projects.Services;
 using Microsoft.AspNetCore.Authorization;
 
@@ -8,10 +8,14 @@ public sealed class ProjectReadHandler(IProjectMemberService projectMemberServic
 {
     protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, ProjectReadRequirement requirement, int projectId)
     {
-        var guestIdClaim = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (int.TryParse(guestIdClaim, out var guestId))
+        if (context.User.GetUserId() is int guestId)
         {
-            if (await projectMemberService.IsMemberAsync(projectId, guestId, CancellationToken.None) != true) return;
+            if (!await projectMemberService.IsMemberAsync(
+                projectId, guestId, CancellationToken.None))
+            {
+                return;
+            }
+
             context.Succeed(requirement);
         }
     }
